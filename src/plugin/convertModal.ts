@@ -67,6 +67,9 @@ export class ConvertModal extends Modal {
     onOpen(): void {
         this.setTitle("Convert ChatGPT to Canvas");
         const form = this.contentEl.createEl("form");
+        form.style.setProperty("--setting-item-name-size", "var(--setting-group-heading-size)");
+        form.style.setProperty("--setting-item-name-weight", "var(--font-normal)");
+        form.style.setProperty("--checkbox-size", "var(--font-ui-small)");
         new Setting(form).setName("Source").setDesc(this.source);
 
         const destinationIn = (parent: string) => parent === "/" ? this.folderName : `${parent}/${this.folderName}`;
@@ -84,6 +87,7 @@ export class ConvertModal extends Modal {
         format.setAttrs({ role: "radiogroup", "aria-label": "Card format" });
         for (const [value, title] of [["text", "Text Mode"], ["file", "File Mode"]]) {
             const label = format.createEl("label");
+            label.style.fontSize = "var(--font-ui-small)";
             const radio = label.createEl("input", { type: "radio", value, attr: { name: "mode" } });
             radio.checked = value === "text";
             label.appendText(" " + title);
@@ -93,6 +97,7 @@ export class ConvertModal extends Modal {
         logControls.style.flexDirection = "column";
         logControls.style.alignItems = "flex-start";
         const label = logControls.createEl("label");
+        label.style.fontSize = "var(--font-ui-small)";
         const writeLog = label.createEl("input", { type: "checkbox" });
         label.appendText(" Write Log");
         const log = this.createLog(logControls);
