@@ -1,0 +1,34 @@
+.chatgpt-to-canvas-convert-form {
+    --setting-item-name-size: var(--setting-group-heading-size);
+    --setting-item-name-weight: var(--font-normal);
+    --checkbox-size: var(--font-ui-small);
+}
+
+.chatgpt-to-canvas-convert-form .stacked-setting {
+    display: block;
+}
+
+.chatgpt-to-canvas-convert-form .stacked-setting .setting-item-control {
+    margin-block-start: var(--size-4-2);
+    justify-content: flex-start;
+}
+
+.chatgpt-to-canvas-convert-form .setting-item-control > input[type="text"] {
+    flex: 1;
+    min-width: 0;
+}
+
+.chatgpt-to-canvas-convert-form .setting-item-control > label {
+    font-size: var(--font-ui-small);
+}
+
+.chatgpt-to-canvas-convert-form .log-controls {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.chatgpt-to-canvas-convert-form .log-controls textarea {
+    width: 100%;
+    overflow-y: auto;
+    user-select: text;
+}

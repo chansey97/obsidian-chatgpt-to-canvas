@@ -46,11 +46,7 @@ function resolveDestination(app: App, input: string) {
 }
 
 function stackedControls(form: HTMLFormElement, title: string): HTMLElement {
-    const setting = new Setting(form).setName(title);
-    setting.settingEl.style.display = "block";
-    setting.controlEl.style.marginBlockStart = "var(--size-4-2)";
-    setting.controlEl.style.justifyContent = "flex-start";
-    return setting.controlEl;
+    return new Setting(form).setName(title).setClass("stacked-setting").controlEl;
 }
 
 export class ConvertModal extends Modal {
@@ -66,10 +62,7 @@ export class ConvertModal extends Modal {
 
     onOpen(): void {
         this.setTitle("Convert ChatGPT to Canvas");
-        const form = this.contentEl.createEl("form");
-        form.style.setProperty("--setting-item-name-size", "var(--setting-group-heading-size)");
-        form.style.setProperty("--setting-item-name-weight", "var(--font-normal)");
-        form.style.setProperty("--checkbox-size", "var(--font-ui-small)");
+        const form = this.contentEl.createEl("form", { cls: "chatgpt-to-canvas-convert-form" });
         new Setting(form).setName("Source").setDesc(this.source);
 
         const destinationIn = (parent: string) => parent === "/" ? this.folderName : `${parent}/${this.folderName}`;
@@ -77,8 +70,6 @@ export class ConvertModal extends Modal {
         const destination = target.createEl("input", {
             type: "text", value: destinationIn(this.parent), attr: { "aria-label": "Destination folder" },
         });
-        destination.style.flex = "1";
-        destination.style.minWidth = "0";
         target.createEl("button", { text: "Browse…", attr: { type: "button" } }).onclick = () => {
             new FolderPicker(this.app, folder => { destination.value = destinationIn(folder.path); }).open();
         };
@@ -87,17 +78,14 @@ export class ConvertModal extends Modal {
         format.setAttrs({ role: "radiogroup", "aria-label": "Card format" });
         for (const [value, title] of [["text", "Text Mode"], ["file", "File Mode"]]) {
             const label = format.createEl("label");
-            label.style.fontSize = "var(--font-ui-small)";
             const radio = label.createEl("input", { type: "radio", value, attr: { name: "mode" } });
             radio.checked = value === "text";
             label.appendText(" " + title);
         }
 
         const logControls = stackedControls(form, "Log");
-        logControls.style.flexDirection = "column";
-        logControls.style.alignItems = "flex-start";
+        logControls.addClass("log-controls");
         const label = logControls.createEl("label");
-        label.style.fontSize = "var(--font-ui-small)";
         const writeLog = label.createEl("input", { type: "checkbox" });
         label.appendText(" Write Log");
         const log = this.createLog(logControls);
@@ -142,9 +130,6 @@ export class ConvertModal extends Modal {
 
     private createLog(container: HTMLElement): HTMLTextAreaElement {
         const log = container.createEl("textarea", { attr: { readonly: "", rows: 6, "aria-label": "Log" } });
-        log.style.width = "100%";
-        log.style.overflowY = "auto";
-        log.style.userSelect = "text";
 
         const selectedText = () => log.value.slice(log.selectionStart, log.selectionEnd);
         const selectAll = () => {

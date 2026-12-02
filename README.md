@@ -18,7 +18,7 @@ npm run build
 ## 安装和使用桌面插件
 
 1. 在 Vault 的配置目录下创建 `plugins/chatgpt-to-canvas/`。默认完整位置是 `<Vault>/.obsidian/plugins/chatgpt-to-canvas/`。
-2. 将仓库根目录的 `manifest.json` 和构建生成的 `main.js` 复制到该目录。重新加载 Obsidian，在社区插件设置中启用 **ChatGPT to Canvas**。支持 Obsidian 桌面版 1.15.1 及以上版本。
+2. 将仓库根目录的 `main.js`、`manifest.json` 和 `styles.css` 复制到该目录。重新加载 Obsidian，在社区插件设置中启用 **ChatGPT to Canvas**。支持 Obsidian 桌面版 1.15.1 及以上版本。
 3. 在文件列表右键目标父文件夹，展开 **ChatGPT to Canvas**，选择 **Import From JSON (Zip)** 或 **Import From JSON (Unzipped)**。也可以在命令面板搜索这两个导入命令。
 4. 在系统选择器中选择导出包。转换对话框会显示来源和目标目录。例如，在 `Research` 文件夹上右键导入 `session.zip`，默认写入 `Research/session`。从命令面板导入时默认写入 `Imports/ChatGPT/session`。可以直接编辑目标，也可以用 **Browse…** 选择 Vault 根目录或其他父文件夹。
 5. 默认使用 **Text Mode**。选择 **File Mode** 可为每张卡片生成单独的 Markdown 文件，插件会自动填入卡片在 Vault 中的路径。需要保留警告时勾选 **Write Log**。点击 **Convert** 后，在目标目录中打开 `chatgpt-to-canvas.canvas`。

@@ -7,7 +7,7 @@
   "bin": {
     "chatgpt-to-canvas-cli": "./dist/cli.js"
   },
-  "files": ["dist/cli.js", "dist/core", "main.js", "manifest.json"],
+  "files": ["dist/cli.js", "dist/core", "main.js", "manifest.json", "styles.css"],
   "engines": {
     "node": ">=22"
   },
