@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
 import { unzipSync } from "fflate";
-import { warn } from "./diagnostics.js";
+import { warn, type WarningTarget } from "./diagnostics.js";
 import type { Attachment, MediaPart, Message } from "./model.js";
 
 // Package paths use forward slashes on every platform.
@@ -118,7 +118,7 @@ function sameImage(attachment: Attachment, media: Media): boolean {
         attachment.height != null && attachment.height === part.height;
 }
 
-export function resolveMedia(message: Message, source: string, members: Set<string>, warnings?: string[]) {
+export function resolveMedia(message: Message, source: string, members: Set<string>, warnings?: WarningTarget) {
     const { content } = message;
     const parts: (string | MediaPart)[] = content.parts ?? (mediaPointer(content) ? [content] : []);
     const media = new Map<MediaPart, Media>();

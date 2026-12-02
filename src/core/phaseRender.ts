@@ -1,5 +1,6 @@
 import { Card, MessageNode, Node, Root, type Raw } from "./model.js";
 import { messageMarkdown } from "./messageMarkdown.js";
+import type { WarningTarget } from "./diagnostics.js";
 import type { Operation } from "./phaseOperations.js";
 
 function compareTime(a: number | null | undefined, b: number | null | undefined, idA: string, idB: string): number {
@@ -67,7 +68,7 @@ function sortCardForest(roots: Card[]): void {
     }
 }
 
-export function render(raw: Raw, roots: Root[], operations: Map<Node, Operation>, warningLines?: string[]) {
+export function render(raw: Raw, roots: Root[], operations: Map<Node, Operation>, warnings?: WarningTarget) {
     const { conversations } = raw;
     const resources = new Set<string>();
     const cardRoots: Card[] = [];
@@ -97,7 +98,7 @@ export function render(raw: Raw, roots: Root[], operations: Map<Node, Operation>
             for (const member of members) {
                 const source = member.sources[0];
                 const message = conversations[source].mapping[member.id].message!;
-                blocks.push(messageMarkdown(message, source, raw.members, resources, warningLines));
+                blocks.push(messageMarkdown(message, source, raw.members, resources, warnings));
             }
         }
         const heading = { root: "Conversation root", request: "You", reply: "ChatGPT" }[node.kind];

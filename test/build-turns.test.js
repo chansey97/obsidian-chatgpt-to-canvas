@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { load } from "../dist/phaseLoad.js";
-import { buildTurns } from "../dist/phaseBuildTurns.js";
+import { load } from "../dist/core/phaseLoad.js";
+import { buildTurns } from "../dist/core/phaseBuildTurns.js";
 import { conversation, rawOf, sample } from "./fixtures.js";
 
 test("groups linear reply members and keeps every path, including consecutive user turns", () => {

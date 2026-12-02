@@ -1,7 +1,7 @@
-import { warn } from "./diagnostics.js";
+import { warn, type WarningTarget } from "./diagnostics.js";
 import { Node, Reply, Request, Root, type Raw } from "./model.js";
 
-export function buildTurns(raw: Raw, warningLines?: string[]): Root[] {
+export function buildTurns(raw: Raw, warnings?: WarningTarget): Root[] {
     return Object.entries(raw.conversations).map(([source, { mapping }]) => {
         const start = Object.values(mapping).find(entry => entry.parent === null);
         if (!start) throw new Error(`No root entry in conversation ${source}.`);
@@ -34,7 +34,7 @@ export function buildTurns(raw: Raw, warningLines?: string[]): Root[] {
                 }
                 const continuations = children.filter(child => mapping[child].message!.author.role !== "user");
                 if (continuations.length && continuations.length < children.length) {
-                    warn(`Conversation ${source}, message ${id}: skipped non-user continuations ${continuations.join(", ")}.`, warningLines);
+                    warn(`Conversation ${source}, message ${id}: skipped non-user continuations ${continuations.join(", ")}.`, warnings);
                     skipping = true;
                 } else if (continuations.length > 1) {
                     throw new Error(`Conversation ${source}, message ${id}: a reply has multiple non-user continuations.`);

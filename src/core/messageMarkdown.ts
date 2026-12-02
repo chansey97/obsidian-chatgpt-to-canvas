@@ -2,6 +2,7 @@ import { posix } from "node:path";
 import { assetMarkdown, findAsset, mediaPointer, pointerPath, resolveMedia, type AssetMatch } from "./assets.js";
 import { codeBlock, fallbackMarkdown, mapLinks, mapProse } from "./markdown.js";
 import type { Message } from "./model.js";
+import type { WarningTarget } from "./diagnostics.js";
 
 function isExplicit(message: Message, hasDelivery: boolean): boolean {
     const { author, recipient, channel, content, metadata } = message;
@@ -22,7 +23,7 @@ function escapeLabel(label: string): string {
     return label.replace(/[\\[\]]/g, "\\$&");
 }
 
-export function messageMarkdown(message: Message, source: string, members: Set<string>, resources: Set<string>, warnings?: string[]): string {
+export function messageMarkdown(message: Message, source: string, members: Set<string>, resources: Set<string>, warnings?: WarningTarget): string {
     const { content, metadata } = message;
     const { parts, media, attachments } = resolveMedia(message, source, members, warnings);
     const shown = new Set<string>();

@@ -3,11 +3,11 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from "node:path";
 import test from "node:test";
 import { strToU8, zipSync } from "fflate";
-import { write } from "../dist/phaseWrite.js";
+import { write } from "../dist/core/phaseWrite.js";
 import { tempDirectory } from "./fixtures.js";
 
 const canvas = { nodes: [], edges: [] };
-const logName = "chatgpt-to-ob-canvas.log";
+const logName = "chatgpt-to-canvas.log";
 
 test("checks whether a referenced ZIP asset can be written with its original name", t => {
     const dir = tempDirectory(t);
@@ -37,7 +37,7 @@ test("writes UTF-8, copies only referenced members, and preserves warning lines 
     const dir = join(input, "out");
     const warnings = ["WARNING: repeated", "WARNING: middle", "WARNING: repeated"];
     write(raw, canvas, { "request-X.md": "中文" }, new Set([path]), dir, warnings);
-    assert.deepEqual(JSON.parse(readFileSync(join(dir, "chatgpt-to-ob-canvas.canvas"), "utf8")), canvas);
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, "chatgpt-to-canvas.canvas"), "utf8")), canvas);
     assert.equal(readFileSync(join(dir, "request-X.md"), "utf8"), "中文");
     assert.deepEqual(readFileSync(join(dir, path)), bytes);
     assert.equal(readFileSync(join(dir, logName), "utf8"), warnings.join("\n") + "\n");

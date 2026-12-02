@@ -14,7 +14,7 @@ export function sample(code) {
 }
 
 export function tempDirectory(t) {
-    const dir = mkdtempSync(join(tmpdir(), "chatgpt-to-ob-canvas-"));
+    const dir = mkdtempSync(join(tmpdir(), "chatgpt-to-canvas-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     return dir;
 }

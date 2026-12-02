@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Card } from "../dist/model.js";
-import { layout } from "../dist/phaseLayout.js";
-import { render } from "../dist/phaseRender.js";
-import { load } from "../dist/phaseLoad.js";
-import { buildTurns } from "../dist/phaseBuildTurns.js";
-import { merge } from "../dist/phaseMerge.js";
-import { detect } from "../dist/phaseOperations.js";
+import { Card } from "../dist/core/model.js";
+import { layout } from "../dist/core/phaseLayout.js";
+import { render } from "../dist/core/phaseRender.js";
+import { load } from "../dist/core/phaseLoad.js";
+import { buildTurns } from "../dist/core/phaseBuildTurns.js";
+import { merge } from "../dist/core/phaseMerge.js";
+import { detect } from "../dist/core/phaseOperations.js";
 import { sample } from "./fixtures.js";
 
 function height(text) {

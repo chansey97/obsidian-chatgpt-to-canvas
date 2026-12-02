@@ -12,7 +12,7 @@ const run = (args, options) => spawnSync(process.execPath, [cli, ...args], { enc
 test("prints English help and package version and returns an error for invalid arguments", () => {
     const help = run(["--help"]);
     assert.equal(help.status, 0);
-    assert.match(help.stdout, /^Usage: chatgpt-to-ob-canvas INPUT/);
+    assert.match(help.stdout, /^Usage: chatgpt-to-canvas-cli INPUT/);
     assert.match(help.stdout, /--vault-prefix/);
     assert.match(help.stdout, /--write-log/);
     assert.equal(help.stderr, "");
@@ -33,13 +33,13 @@ test("takes paths relative to the working directory, formats local time, and def
     writeFileSync(join(cwd, "bundle", "chat.json"), JSON.stringify(source));
     const first = run(["bundle"], { cwd, env: { ...process.env, TZ: "Asia/Shanghai" } });
     assert.equal(first.status, 0, first.stderr);
-    const canvas = name => JSON.parse(readFileSync(join(cwd, name, "chatgpt-to-ob-canvas.canvas"), "utf8"));
+    const canvas = name => JSON.parse(readFileSync(join(cwd, name, "chatgpt-to-canvas.canvas"), "utf8"));
     assert.match(canvas("output").nodes[0].text, /1\/1\/1970, 8:00:00 AM\n\n## Conversation root/);
-    assert.equal(existsSync(join(cwd, "output", "chatgpt-to-ob-canvas.log")), false);
+    assert.equal(existsSync(join(cwd, "output", "chatgpt-to-canvas.log")), false);
     const second = run(["bundle", "--output", "files", "--mode=file", "--vault-prefix", "Imports", "--write-log"],
         { cwd, env: { ...process.env, TZ: "UTC" } });
     assert.equal(second.status, 0, second.stderr);
     assert.equal(canvas("files").nodes[0].file, "Imports/root-chat.md");
     assert.match(readFileSync(join(cwd, "files", "root-chat.md"), "utf8"), /1\/1\/1970, 12:00:00 AM\n\n## Conversation root/);
-    assert.equal(readFileSync(join(cwd, "files", "chatgpt-to-ob-canvas.log"), "utf8"), "Warnings: 0\n");
+    assert.equal(readFileSync(join(cwd, "files", "chatgpt-to-canvas.log"), "utf8"), "Warnings: 0\n");
 });

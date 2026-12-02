@@ -4,7 +4,7 @@ R01～R09 对应 [samples/](samples/) 中同编号的 ZIP。采集步骤见 [SAM
 
 所有样本的卡片都应在 YAML 来源信息之后、卡片标题之前显示创建时间，采用转换时的系统本地时区。同一张卡片在 Text Mode 和 File Mode 下的时间和坐标应一致。
 
-两种模式默认只向终端输出警告。指定 `--write-log` 并成功导出后，Canvas 旁应有 UTF-8 文件 `chatgpt-to-ob-canvas.log`。日志逐行保留终端警告及其顺序，零警告时只含一行 `Warnings: 0`。
+两种模式的警告在 CLI 中写入标准错误流，在桌面插件中显示在 Log 文本框。指定 `--write-log` 或勾选 **Write Log** 并成功导出后，Canvas 旁应有 UTF-8 文件 `chatgpt-to-canvas.log`。日志逐行保留警告及其顺序，零警告时只含一行 `Warnings: 0`。
 
 ## R01 独立同文聊天
 

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Reply, Request, Root } from "../dist/model.js";
-import { load } from "../dist/phaseLoad.js";
-import { buildTurns } from "../dist/phaseBuildTurns.js";
-import { merge } from "../dist/phaseMerge.js";
+import { Reply, Request, Root } from "../dist/core/model.js";
+import { load } from "../dist/core/phaseLoad.js";
+import { buildTurns } from "../dist/core/phaseBuildTurns.js";
+import { merge } from "../dist/core/phaseMerge.js";
 import { sample } from "./fixtures.js";
 
 test("keeps independent R01 conversations even when the prompt and answer match", () => {

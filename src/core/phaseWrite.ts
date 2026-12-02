@@ -4,6 +4,8 @@ import { checkRelativePath, readPackage } from "./assets.js";
 import type { Raw } from "./model.js";
 import type { Canvas } from "./phaseCanvas.js";
 
+export const canvasFilename = "chatgpt-to-canvas.canvas";
+
 export function write(raw: Raw, canvas: Canvas, files: Record<string, string>, resources: Set<string>, outputPath: string, warningLines?: string[]): void {
     const output = resolve(outputPath);
     const existing = lstatSync(output, { throwIfNoEntry: false });
@@ -47,7 +49,7 @@ export function write(raw: Raw, canvas: Canvas, files: Record<string, string>, r
     }
 
     try {
-        save("chatgpt-to-ob-canvas.canvas", JSON.stringify(canvas, null, 2) + "\n");
+        save(canvasFilename, JSON.stringify(canvas, null, 2) + "\n");
         for (const [name, text] of Object.entries(files)) save(name, text);
         for (const name of resources) {
             const bytes = assets.get(name);
@@ -55,7 +57,7 @@ export function write(raw: Raw, canvas: Canvas, files: Record<string, string>, r
             save(name, bytes);
         }
         if (warningLines) {
-            save("chatgpt-to-ob-canvas.log", warningLines.length ? warningLines.join("\n") + "\n" : "Warnings: 0\n");
+            save("chatgpt-to-canvas.log", warningLines.length ? warningLines.join("\n") + "\n" : "Warnings: 0\n");
         }
     } catch (error) {
         for (const path of createdFiles.reverse()) unlinkSync(path);

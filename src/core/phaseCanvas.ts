@@ -18,17 +18,17 @@ export interface Canvas {
     edges: Edge[];
 }
 
-function vaultPath(prefix: string): string {
+export function normalizeVaultPath(prefix: string): string {
     const path = prefix.replaceAll("\\", "/");
     const normalized = posix.normalize(path).replace(/\/$/, "");
     if (path.startsWith("/") || /[:\0]/.test(path) || normalized === ".." || normalized.startsWith("../")) {
-        throw new Error(`Expected a vault-relative path for --vault-prefix, received "${prefix}".`);
+        throw new Error(`Expected a vault-relative path, received "${prefix}".`);
     }
     return normalized === "." ? "" : normalized;
 }
 
 export function build(cardRoots: Card[], positions: Map<Card, Position>, { mode, vaultPrefix = "" }: { mode: Mode; vaultPrefix?: string }) {
-    const prefix = vaultPath(vaultPrefix);
+    const prefix = normalizeVaultPath(vaultPrefix);
     const canvas: Canvas = { nodes: [], edges: [] };
     const files: Record<string, string> = {};
     const canvasIds = new Map<Card, string>();

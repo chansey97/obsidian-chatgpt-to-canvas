@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { convert } from "./pipeline.js";
+import { convert } from "./core/pipeline.js";
 
-const help = `Usage: chatgpt-to-ob-canvas INPUT [-o OUTPUT] [--mode {text,file}] [--vault-prefix PATH] [--write-log]
+const help = `Usage: chatgpt-to-canvas-cli INPUT [-o OUTPUT] [--mode {text,file}] [--vault-prefix PATH] [--write-log]
 
 Convert a ChatGPT Exporter ZIP or extracted directory to an Obsidian canvas.
 

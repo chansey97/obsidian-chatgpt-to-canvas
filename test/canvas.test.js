@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Card } from "../dist/model.js";
-import { layout } from "../dist/phaseLayout.js";
-import { build } from "../dist/phaseCanvas.js";
+import { Card } from "../dist/core/model.js";
+import { layout } from "../dist/core/phaseLayout.js";
+import { build } from "../dist/core/phaseCanvas.js";
 
 test("numbers cards in preorder and builds labeled bottom-to-top edges, including from the root", () => {
     const answer = new Card("reply", "H", 2, "Response", "retry");

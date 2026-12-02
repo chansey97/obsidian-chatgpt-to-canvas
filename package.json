@@ -1,18 +1,20 @@
 {
-  "name": "chatgpt-to-ob-canvas",
+  "name": "obsidian-chatgpt-to-canvas",
   "version": "0.1.0",
-  "description": "Convert ChatGPT Exporter archives to local Obsidian canvases.",
+  "description": "Import ChatGPT Exporter archives into Obsidian Canvas from the desktop plugin or CLI.",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "chatgpt-to-ob-canvas": "./dist/cli.js"
+    "chatgpt-to-canvas-cli": "./dist/cli.js"
   },
-  "files": ["dist"],
+  "files": ["dist/cli.js", "dist/core", "main.js", "manifest.json"],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc",
+    "build:cli": "tsc -p tsconfig.json",
+    "build:plugin": "tsc -p tsconfig.plugin.json && esbuild src/plugin.ts --bundle --platform=node --format=cjs --target=es2022 --external:obsidian --external:@electron/remote --outfile=main.js",
+    "build": "npm run build:cli && npm run build:plugin",
     "test": "npm run build && node --test \"test/*.test.js\"",
     "prepack": "npm run build"
   },
@@ -21,6 +23,8 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "esbuild": "^0.28.2",
+    "obsidian": "1.14.4",
     "typescript": "~5.9.3"
   }
 }

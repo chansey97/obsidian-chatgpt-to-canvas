@@ -11,16 +11,21 @@ export interface ConvertOptions {
     mode?: Mode;
     vaultPrefix?: string;
     writeLog?: boolean;
+    onWarning?: (line: string) => void;
 }
 
 export function convert(inputPath: string, outputPath: string, options: ConvertOptions = {}): void {
-    const { mode = "text", vaultPrefix = "", writeLog = false } = options;
+    const { mode = "text", vaultPrefix = "", writeLog = false, onWarning } = options;
     const warningLines: string[] | undefined = writeLog ? [] : undefined;
+    const warnings = onWarning ? (line: string) => {
+        onWarning(line);
+        warningLines?.push(line);
+    } : warningLines;
     const raw = load(inputPath);
-    const localRoots = buildTurns(raw, warningLines);
+    const localRoots = buildTurns(raw, warnings);
     const roots = merge(localRoots);
     const operations = detect(raw, roots);
-    const { cardRoots, resources } = render(raw, roots, operations, warningLines);
+    const { cardRoots, resources } = render(raw, roots, operations, warnings);
     const positions = layout(cardRoots);
     const { canvas, files } = build(cardRoots, positions, { mode, vaultPrefix });
     write(raw, canvas, files, resources, outputPath, warningLines);

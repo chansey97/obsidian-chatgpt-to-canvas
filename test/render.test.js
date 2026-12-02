@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { load } from "../dist/phaseLoad.js";
-import { buildTurns } from "../dist/phaseBuildTurns.js";
-import { merge } from "../dist/phaseMerge.js";
-import { detect } from "../dist/phaseOperations.js";
-import { render } from "../dist/phaseRender.js";
-import { messageMarkdown } from "../dist/messageMarkdown.js";
+import { load } from "../dist/core/phaseLoad.js";
+import { buildTurns } from "../dist/core/phaseBuildTurns.js";
+import { merge } from "../dist/core/phaseMerge.js";
+import { detect } from "../dist/core/phaseOperations.js";
+import { render } from "../dist/core/phaseRender.js";
+import { messageMarkdown } from "../dist/core/messageMarkdown.js";
 import { conversation, rawOf, sample } from "./fixtures.js";
 
 function cards(raw, warnings) {

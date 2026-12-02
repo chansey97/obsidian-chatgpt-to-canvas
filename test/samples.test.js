@@ -8,7 +8,7 @@ import { unzipSync } from "fflate";
 import { sample, tempDirectory } from "./fixtures.js";
 
 const cli = fileURLToPath(new URL("../dist/cli.js", import.meta.url));
-const logName = "chatgpt-to-ob-canvas.log";
+const logName = "chatgpt-to-canvas.log";
 const cases = [
     // code, cards, trees, edit/retry/branch labels, assets
     ["R01", 10, 2, [], 0],
@@ -43,7 +43,7 @@ for (const [code, count, trees, labels, assets] of cases) {
             const warnings = child.stderr.trimEnd().split("\n").filter(Boolean);
             assert.equal(warnings.length, code === "R07" ? 3 : 0);
             assert.equal(readFileSync(join(output, logName), "utf8"), warnings.length ? child.stderr : "Warnings: 0\n");
-            const canvas = JSON.parse(readFileSync(join(output, "chatgpt-to-ob-canvas.canvas"), "utf8"));
+            const canvas = JSON.parse(readFileSync(join(output, "chatgpt-to-canvas.canvas"), "utf8"));
             assert.equal(canvas.nodes.length, count);
             assert.equal(canvas.edges.length, count - trees);
             const resourceDir = join(output, "assets");

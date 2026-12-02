@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { strToU8, zipSync } from "fflate";
-import { load } from "../dist/phaseLoad.js";
+import { load } from "../dist/core/phaseLoad.js";
 import { conversation, sample, tempDirectory } from "./fixtures.js";
 
 test("loads the same raw conversations and member paths from a ZIP or directory", t => {
