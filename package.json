@@ -1,0 +1,26 @@
+{
+  "name": "chatgpt-to-ob-canvas",
+  "version": "0.1.0",
+  "description": "Convert ChatGPT Exporter archives to local Obsidian canvases.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "chatgpt-to-ob-canvas": "./dist/cli.js"
+  },
+  "files": ["dist"],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test \"test/*.test.js\"",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.3"
+  }
+}
