@@ -6,7 +6,8 @@ import type { Attachment, MediaPart, Message } from "./model.js";
 
 // Package paths use forward slashes on every platform.
 export function checkRelativePath(name: string): void {
-    if (/[\\:\0]/.test(name) || name.split("/").some(part => !part || part === "." || part === "..")) {
+    const hasDrivePrefix = /^[A-Za-z]:/.test(name);
+    if (hasDrivePrefix || /[\\\0]/.test(name) || name.split("/").some(part => !part || part === "." || part === "..")) {
         throw new Error(`Expected a relative package path, received "${name}".`);
     }
 }

@@ -34,6 +34,26 @@ test("reads R04's four conversations and R07's image members", () => {
     assert.equal([...load(sample("R07")).members].filter(name => name.endsWith(".png")).length, 2);
 });
 
+test("reads a conversation from a ZIP member with colons in its timestamp", t => {
+    const dir = tempDirectory(t);
+    const name = "ChatGPT-2026-01-02T03:04:05.000Z-聊天.json";
+    const chat = conversation("chat", [["Q", "user"]]);
+    const zip = join(dir, "export.zip");
+    writeFileSync(zip, zipSync({ [name]: strToU8(JSON.stringify(chat)) }));
+
+    const raw = load(zip);
+    assert.deepEqual(raw.members, new Set([name]));
+    assert.deepEqual(raw.conversations.chat, chat);
+});
+
+test("rejects drive-qualified ZIP member names", t => {
+    const zip = join(tempDirectory(t), "export.zip");
+    for (const name of ["C:/chat.json", "C:chat.json"]) {
+        writeFileSync(zip, zipSync({ [name]: strToU8("{}") }));
+        assert.throws(() => load(zip), /Expected a relative package path/);
+    }
+});
+
 test("explains invalid or absent root JSON and duplicate IDs", t => {
     const dir = tempDirectory(t);
     assert.throws(() => load(dir), /No conversation JSON/);

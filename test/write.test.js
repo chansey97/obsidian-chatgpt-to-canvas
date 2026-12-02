@@ -2,11 +2,29 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
+import { strToU8, zipSync } from "fflate";
 import { write } from "../dist/phaseWrite.js";
 import { tempDirectory } from "./fixtures.js";
 
 const canvas = { nodes: [], edges: [] };
 const logName = "chatgpt-to-ob-canvas.log";
+
+test("checks whether a referenced ZIP asset can be written with its original name", t => {
+    const dir = tempDirectory(t);
+    const path = "assets/notes-08:57.txt";
+    const zip = join(dir, "export.zip");
+    writeFileSync(zip, zipSync({ [path]: strToU8("notes") }));
+    const raw = { inputPath: zip, members: new Set([path]), conversations: {} };
+    const output = join(dir, "out");
+    const copy = () => write(raw, canvas, {}, new Set([path]), output);
+    if (process.platform === "win32") {
+        assert.throws(copy, /Cannot write this package path on Windows/);
+        assert.equal(existsSync(output), false);
+    } else {
+        copy();
+        assert.equal(readFileSync(join(output, path), "utf8"), "notes");
+    }
+});
 
 test("writes UTF-8, copies only referenced members, and preserves warning lines including repeats", t => {
     const input = tempDirectory(t);

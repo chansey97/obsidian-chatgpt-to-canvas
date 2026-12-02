@@ -32,7 +32,7 @@ export function write(raw: Raw, canvas: Canvas, files: Record<string, string>, r
     function save(name: string, data: string | Uint8Array): void {
         checkRelativePath(name);
         if (process.platform === "win32" && name.split("/").some(part =>
-            /[. ]$|^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(part))) {
+            part.includes(":") || /[. ]$|^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(part))) {
             throw new Error(`Cannot write this package path on Windows: ${name}`);
         }
         const path = join(output, name);
