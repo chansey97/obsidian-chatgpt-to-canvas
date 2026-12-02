@@ -10,6 +10,7 @@ const sources = [
 type SourceKind = typeof sources[number]["kind"];
 
 interface DesktopRemote {
+    clipboard?: { writeText(text: string): void | Promise<void> };
     dialog: {
         showOpenDialog(options: {
             title: string;
@@ -58,7 +59,8 @@ export default class ChatGPTToCanvas extends Plugin {
             if (result.canceled || !source) return;
             const name = basename(source);
             const folderName = kind === "zip" ? name.replace(/\.zip$/i, "") : name;
-            new ConvertModal(this.app, source, folderName, parent).open();
+            const writeClipboard = (text: string) => (remote.clipboard ?? window.navigator.clipboard).writeText(text);
+            new ConvertModal(this.app, source, folderName, parent, writeClipboard).open();
         } catch (error) {
             console.error(error);
             new Notice("Could not open the import dialog. See the developer console for details.");

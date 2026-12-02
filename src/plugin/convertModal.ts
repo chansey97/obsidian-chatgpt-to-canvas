@@ -1,6 +1,6 @@
 import { existsSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, sep } from "node:path";
-import { type App, FileSystemAdapter, FuzzySuggestModal, Modal, Notice, Setting, TFolder } from "obsidian";
+import { type App, FileSystemAdapter, FuzzySuggestModal, Menu, Modal, Notice, Setting, TFolder } from "obsidian";
 import { normalizeVaultPath } from "../core/phaseCanvas.js";
 import { canvasFilename } from "../core/phaseWrite.js";
 import { convert } from "../core/pipeline.js";
@@ -45,8 +45,22 @@ function resolveDestination(app: App, input: string) {
     return { vaultPrefix, outputPath };
 }
 
+function stackedControls(form: HTMLFormElement, title: string): HTMLElement {
+    const setting = new Setting(form).setName(title);
+    setting.settingEl.style.display = "block";
+    setting.controlEl.style.marginBlockStart = "var(--size-4-2)";
+    setting.controlEl.style.justifyContent = "flex-start";
+    return setting.controlEl;
+}
+
 export class ConvertModal extends Modal {
-    constructor(app: App, private readonly source: string, private readonly folderName: string, private readonly parent: string) {
+    constructor(
+        app: App,
+        private readonly source: string,
+        private readonly folderName: string,
+        private readonly parent: string,
+        private readonly writeClipboard: (text: string) => void | Promise<void>,
+    ) {
         super(app);
     }
 
@@ -56,15 +70,17 @@ export class ConvertModal extends Modal {
         new Setting(form).setName("Source").setDesc(this.source);
 
         const destinationIn = (parent: string) => parent === "/" ? this.folderName : `${parent}/${this.folderName}`;
-        const target = new Setting(form).setName("Destination folder").controlEl;
+        const target = stackedControls(form, "Destination folder");
         const destination = target.createEl("input", {
             type: "text", value: destinationIn(this.parent), attr: { "aria-label": "Destination folder" },
         });
+        destination.style.flex = "1";
+        destination.style.minWidth = "0";
         target.createEl("button", { text: "Browse…", attr: { type: "button" } }).onclick = () => {
             new FolderPicker(this.app, folder => { destination.value = destinationIn(folder.path); }).open();
         };
 
-        const format = new Setting(form).setName("Card format").controlEl;
+        const format = stackedControls(form, "Card format");
         format.setAttrs({ role: "radiogroup", "aria-label": "Card format" });
         for (const [value, title] of [["text", "Text Mode"], ["file", "File Mode"]]) {
             const label = format.createEl("label");
@@ -73,13 +89,13 @@ export class ConvertModal extends Modal {
             label.appendText(" " + title);
         }
 
-        const logSetting = new Setting(form).setName("Log");
-        const label = logSetting.controlEl.createEl("label");
+        const logControls = stackedControls(form, "Log");
+        logControls.style.flexDirection = "column";
+        logControls.style.alignItems = "flex-start";
+        const label = logControls.createEl("label");
         const writeLog = label.createEl("input", { type: "checkbox" });
         label.appendText(" Write Log");
-        const log = form.createEl("textarea", { attr: { readonly: "", rows: 6, "aria-label": "Log" } });
-        log.style.width = "100%";
-        log.style.overflowY = "auto";
+        const log = this.createLog(logControls);
         const appendLog = (line: string) => {
             log.value += (log.value ? "\n" : "") + line;
             log.scrollTop = log.scrollHeight;
@@ -117,6 +133,49 @@ export class ConvertModal extends Modal {
                 cancel.disabled = false;
             }
         };
+    }
+
+    private createLog(container: HTMLElement): HTMLTextAreaElement {
+        const log = container.createEl("textarea", { attr: { readonly: "", rows: 6, "aria-label": "Log" } });
+        log.style.width = "100%";
+        log.style.overflowY = "auto";
+        log.style.userSelect = "text";
+
+        const selectedText = () => log.value.slice(log.selectionStart, log.selectionEnd);
+        const selectAll = () => {
+            log.focus();
+            log.select();
+        };
+        const copy = async (text: string) => {
+            if (!text) return;
+            try {
+                await this.writeClipboard(text);
+            } catch (error) {
+                console.error(error);
+                new Notice("Could not copy the selected log text.");
+            }
+        };
+        this.scope.register(["Mod"], "a", event => {
+            if (event.target !== log) return;
+            selectAll();
+            return false;
+        });
+        this.scope.register(["Mod"], "c", event => {
+            if (event.target !== log) return;
+            void copy(selectedText());
+            return false;
+        });
+        log.oncontextmenu = event => {
+            event.preventDefault();
+            event.stopPropagation();
+            // Opening a menu can move focus. Keep the textarea selection from the right-click.
+            const selection = selectedText();
+            const menu = new Menu();
+            menu.addItem(item => item.setTitle("Copy").setDisabled(!selection).onClick(() => copy(selection)));
+            menu.addItem(item => item.setTitle("Select all").setDisabled(!log.value).onClick(selectAll));
+            menu.showAtMouseEvent(event);
+        };
+        return log;
     }
 
     onClose(): void {
