@@ -1,13 +1,12 @@
-import { basename } from "node:path";
 import { Menu, type MenuItem, Notice, Plugin, TFolder } from "obsidian";
 import { ConvertModal } from "./plugin/convertModal.js";
+import { DEFAULT_SETTINGS, importFolderName, type SourceKind } from "./plugin/importDestination.js";
+import { ImportSettingsTab } from "./plugin/settings.js";
 
 const sources = [
     { id: "import-from-json-zip", label: "JSON (Zip)", kind: "zip" },
     { id: "import-from-json-unzipped", label: "JSON (Unzipped)", kind: "directory" },
 ] as const;
-
-type SourceKind = typeof sources[number]["kind"];
 
 interface DesktopRemote {
     clipboard?: { writeText(text: string): void | Promise<void> };
@@ -21,12 +20,17 @@ interface DesktopRemote {
 }
 
 export default class ChatGPTToCanvas extends Plugin {
-    onload(): void {
+    settings = { ...DEFAULT_SETTINGS };
+
+    async onload(): Promise<void> {
+        Object.assign(this.settings, await this.loadData());
+        this.addSettingTab(new ImportSettingsTab(this.app, this));
+
         for (const source of sources) {
             this.addCommand({
                 id: source.id,
                 name: `Import from ${source.label}`,
-                callback: () => this.chooseSource(source.kind, "Imports/ChatGPT"),
+                callback: () => this.chooseSource(source.kind),
             });
         }
         this.registerEvent(this.app.workspace.on("file-menu", (menu, file) => {
@@ -43,7 +47,7 @@ export default class ChatGPTToCanvas extends Plugin {
         }));
     }
 
-    private async chooseSource(kind: SourceKind, parent: string): Promise<void> {
+    private async chooseSource(kind: SourceKind, parent = this.settings.defaultParentFolder.trim()): Promise<void> {
         try {
             const desktop = window as Window & { electron?: { remote?: DesktopRemote } };
             const remote: DesktopRemote = desktop.electron?.remote ?? require("@electron/remote");
@@ -57,8 +61,7 @@ export default class ChatGPTToCanvas extends Plugin {
             });
             const [source] = result.filePaths;
             if (result.canceled || !source) return;
-            const name = basename(source);
-            const folderName = kind === "zip" ? name.replace(/\.zip$/i, "") : name;
+            const folderName = importFolderName(source, kind, this.settings.folderNamePrefixToRemove);
             const writeClipboard = (text: string) => (remote.clipboard ?? window.navigator.clipboard).writeText(text);
             new ConvertModal(this.app, source, folderName, parent, writeClipboard).open();
         } catch (error) {

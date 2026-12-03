@@ -4,6 +4,7 @@ import { type App, FileSystemAdapter, FuzzySuggestModal, Menu, Modal, Notice, Se
 import { normalizeVaultPath } from "../core/phaseCanvas.js";
 import { canvasFilename } from "../core/phaseWrite.js";
 import { convert } from "../core/pipeline.js";
+import { destinationFolder } from "./importDestination.js";
 
 class FolderPicker extends FuzzySuggestModal<TFolder> {
     constructor(app: App, private readonly select: (folder: TFolder) => void) {
@@ -65,13 +66,13 @@ export class ConvertModal extends Modal {
         const form = this.contentEl.createEl("form", { cls: "chatgpt-to-canvas-convert-form" });
         new Setting(form).setName("Source").setDesc(this.source);
 
-        const destinationIn = (parent: string) => parent === "/" ? this.folderName : `${parent}/${this.folderName}`;
         const target = stackedControls(form, "Destination folder");
         const destination = target.createEl("input", {
-            type: "text", value: destinationIn(this.parent), attr: { "aria-label": "Destination folder" },
+            type: "text", value: destinationFolder(this.parent, this.folderName),
+            placeholder: "Enter a destination folder", attr: { "aria-label": "Destination folder" },
         });
         target.createEl("button", { text: "Browse…", attr: { type: "button" } }).onclick = () => {
-            new FolderPicker(this.app, folder => { destination.value = destinationIn(folder.path); }).open();
+            new FolderPicker(this.app, folder => { destination.value = destinationFolder(folder.path, this.folderName); }).open();
         };
 
         const format = stackedControls(form, "Card format");
