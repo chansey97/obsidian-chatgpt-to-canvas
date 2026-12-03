@@ -1,10 +1,5 @@
 import { basename, posix } from "node:path";
 
-export const DEFAULT_SETTINGS = {
-    defaultParentFolder: "Imports/ChatGPT",
-    folderNamePrefixToRemove: "",
-};
-
 export type SourceKind = "zip" | "directory";
 
 export function importFolderName(source: string, kind: SourceKind, prefixToRemove: string): string {

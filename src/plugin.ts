@@ -1,6 +1,7 @@
 import { Menu, type MenuItem, Notice, Plugin, TFolder } from "obsidian";
 import { ConvertModal } from "./plugin/convertModal.js";
-import { DEFAULT_SETTINGS, importFolderName, type SourceKind } from "./plugin/importDestination.js";
+import { DEFAULT_SETTINGS } from "./plugin/defaults.js";
+import { importFolderName, type SourceKind } from "./plugin/importDestination.js";
 import { ImportSettingsTab } from "./plugin/settings.js";
 
 const sources = [
@@ -63,7 +64,7 @@ export default class ChatGPTToCanvas extends Plugin {
             if (result.canceled || !source) return;
             const folderName = importFolderName(source, kind, this.settings.folderNamePrefixToRemove);
             const writeClipboard = (text: string) => (remote.clipboard ?? window.navigator.clipboard).writeText(text);
-            new ConvertModal(this.app, source, folderName, parent, writeClipboard).open();
+            new ConvertModal(this.app, source, folderName, parent, this.settings, writeClipboard).open();
         } catch (error) {
             console.error(error);
             new Notice("Could not open the import dialog. See the developer console for details.");

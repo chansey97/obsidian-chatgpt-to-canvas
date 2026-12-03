@@ -21,14 +21,16 @@ npm run build
 2. 将仓库根目录的 `main.js`、`manifest.json` 和 `styles.css` 复制到该目录。重新加载 Obsidian，在社区插件设置中启用 **ChatGPT to Canvas**。支持 Obsidian 桌面版 1.15.1 及以上版本。
 3. 在文件列表右键目标父文件夹，展开 **ChatGPT to Canvas**，选择 **Import From JSON (Zip)** 或 **Import From JSON (Unzipped)**。也可以在命令面板搜索这两个导入命令。
 4. 在系统选择器中选择导出包。转换对话框会显示来源和目标目录。例如，在 `Research` 文件夹上右键导入 `session.zip`，默认写入 `Research/session`。从命令面板导入时默认写入 `Imports/ChatGPT/session`。可以直接编辑目标，也可以用 **Browse…** 选择 Vault 根目录或其他父文件夹。
-5. 默认使用 **Text Mode**。选择 **File Mode** 可为每张卡片生成单独的 Markdown 文件，插件会自动填入卡片在 Vault 中的路径。需要保留警告时勾选 **Write Log**。点击 **Convert** 后，在目标目录中打开 `chatgpt-to-canvas.canvas`。
+5. 确认 **Card format** 和 **Write Log** 的选项。选择 **File Mode** 可为每张卡片生成单独的 Markdown 文件，插件会自动填入卡片在 Vault 中的路径。需要保留警告时勾选 **Write Log**。点击 **Convert** 后，在目标目录中打开 `chatgpt-to-canvas.canvas`。
 
-### 设置导入目录
+### 设置导入默认值
 
-在 **Settings → Community plugins → ChatGPT to Canvas** 中可以设置导入时建议的目录。这些设置保存在当前 Vault，下次导入时生效。
+在 **Settings → Community plugins → ChatGPT to Canvas** 中可以设置导入时建议的目录、卡片格式和日志选项。这些设置保存在当前 Vault。每次打开转换对话框时会按设置预选，临时改选只影响本次导入。
 
 - **Default parent folder** 指定从命令面板导入时使用的父目录，默认是 `Imports/ChatGPT`。留空表示 Vault 根目录。右键文件夹或点击 **Browse…** 时，所选文件夹作为父目录。
 - **Folder name prefix to remove** 指定要从新文件夹名称开头移除的文字，默认为空。ZIP 先去掉 `.zip` 扩展名，解压目录直接使用目录名，再区分大小写匹配一次。例如，填入 `chatgpt-export-json-` 后，在 `Research` 上右键导入 `chatgpt-export-json-session.zip`，建议路径为 `Research/session`。如果整个名称都被移除，可以在转换对话框中填写目标目录。
+- **Default card format** 可以选择 **Text Mode** 或 **File Mode**，默认是 **Text Mode**。
+- **Write log by default** 默认关闭。开启后，转换对话框会预先勾选 **Write Log**，转换成功时会在 Canvas 旁写入 `chatgpt-to-canvas.log`。
 
 ## 运行本地 CLI
 

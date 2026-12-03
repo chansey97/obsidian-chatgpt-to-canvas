@@ -4,6 +4,7 @@ import { type App, FileSystemAdapter, FuzzySuggestModal, Menu, Modal, Notice, Se
 import { normalizeVaultPath } from "../core/phaseCanvas.js";
 import { canvasFilename } from "../core/phaseWrite.js";
 import { convert } from "../core/pipeline.js";
+import { CARD_FORMAT_LABELS, type ImportSettings } from "./defaults.js";
 import { destinationFolder } from "./importDestination.js";
 
 class FolderPicker extends FuzzySuggestModal<TFolder> {
@@ -56,6 +57,7 @@ export class ConvertModal extends Modal {
         private readonly source: string,
         private readonly folderName: string,
         private readonly parent: string,
+        private readonly defaults: Readonly<ImportSettings>,
         private readonly writeClipboard: (text: string) => void | Promise<void>,
     ) {
         super(app);
@@ -77,10 +79,10 @@ export class ConvertModal extends Modal {
 
         const format = stackedControls(form, "Card format");
         format.setAttrs({ role: "radiogroup", "aria-label": "Card format" });
-        for (const [value, title] of [["text", "Text Mode"], ["file", "File Mode"]]) {
+        for (const [value, title] of Object.entries(CARD_FORMAT_LABELS)) {
             const label = format.createEl("label");
             const radio = label.createEl("input", { type: "radio", value, attr: { name: "mode" } });
-            radio.checked = value === "text";
+            radio.checked = value === this.defaults.defaultCardFormat;
             label.appendText(" " + title);
         }
 
@@ -88,6 +90,7 @@ export class ConvertModal extends Modal {
         logControls.addClass("log-controls");
         const label = logControls.createEl("label");
         const writeLog = label.createEl("input", { type: "checkbox" });
+        writeLog.checked = this.defaults.defaultWriteLog;
         label.appendText(" Write Log");
         const log = this.createLog(logControls);
         const appendLog = (line: string) => {

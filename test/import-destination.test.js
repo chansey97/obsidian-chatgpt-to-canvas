@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import test from "node:test";
-import { DEFAULT_SETTINGS, destinationFolder, importFolderName } from "../src/plugin/importDestination.ts";
+import { DEFAULT_SETTINGS } from "../src/plugin/defaults.ts";
+import { destinationFolder, importFolderName } from "../src/plugin/importDestination.ts";
 
-test("default settings use Imports/ChatGPT and keep the source name", () => {
-    assert.deepEqual(DEFAULT_SETTINGS, { defaultParentFolder: "Imports/ChatGPT", folderNamePrefixToRemove: "" });
+test("default imports keep the source name, use text cards and leave the log off", () => {
+    assert.deepEqual(DEFAULT_SETTINGS, {
+        defaultParentFolder: "Imports/ChatGPT",
+        folderNamePrefixToRemove: "",
+        defaultCardFormat: "text",
+        defaultWriteLog: false,
+    });
     const source = join("exports", "chatgpt-export-json-session.ZIP");
     const name = importFolderName(source, "zip", DEFAULT_SETTINGS.folderNamePrefixToRemove);
     assert.equal(destinationFolder(DEFAULT_SETTINGS.defaultParentFolder, name), "Imports/ChatGPT/chatgpt-export-json-session");
