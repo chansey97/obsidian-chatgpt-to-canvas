@@ -170,9 +170,11 @@ export function resolveMedia(message: Message, source: string, members: Set<stri
     return { parts, media, attachments };
 }
 
+export const missingFileReason = "original file not included in the export";
+
 export function assetMarkdown(match: AssetMatch, label: string, filename: string, resources: Set<string>, suffix = ""): string {
     if (!match.path) {
-        const reason = match.ambiguous ? "no unique match for the original file" : "original file not included in the export";
+        const reason = match.ambiguous ? "no unique match for the original file" : missingFileReason;
         return `${filename} (${reason})`;
     }
     resources.add(match.path);

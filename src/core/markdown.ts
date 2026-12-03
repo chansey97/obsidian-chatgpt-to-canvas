@@ -60,7 +60,8 @@ export function mapLinks(text: string, visit: LinkVisitor): string {
             return prose;
         });
     }
-    const used = new Set<string>();
+    const replacedReferences = new Set<string>();
+    const retainedReferences = new Set<string>();
     function rewrite(prose: string): string {
         const opening = /(!?)\[/g;
         let result = "";
@@ -96,7 +97,11 @@ export function mapLinks(text: string, visit: LinkVisitor): string {
             const inner = label.includes("![") ? rewrite(label) : label;
             const original = prose.slice(match.index, labelStart) + inner + prose.slice(labelEnd, end + 1);
             const replacement = visit(original, inner, target, Boolean(match[1]));
-            if (reference && original !== replacement) used.add(reference);
+            if (reference) {
+                // A notice appended after the original reference still needs its definition.
+                if (replacement.startsWith(original)) retainedReferences.add(reference);
+                else replacedReferences.add(reference);
+            }
             result += prose.slice(start, match.index) + replacement;
             start = end + 1;
             opening.lastIndex = start;
@@ -104,7 +109,10 @@ export function mapLinks(text: string, visit: LinkVisitor): string {
         return result + prose.slice(start);
     }
     const result = mapProse(text, rewrite);
-    return used.size ? mapProse(result, prose => prose.replace(definition, (line, label) => used.has(key(label)) ? "" : line)) : result;
+    for (const ref of retainedReferences) replacedReferences.delete(ref);
+    return replacedReferences.size
+        ? mapProse(result, prose => prose.replace(definition, (line, label) => replacedReferences.has(key(label)) ? "" : line))
+        : result;
 }
 
 export function codeBlock(text: string, language = ""): string {

@@ -41,7 +41,8 @@ for (const [code, count, trees, labels, assets] of cases) {
                 "--vault-prefix", "Imports/ChatGPT", "--write-log"], { encoding: "utf8" });
             assert.equal(child.status, 0, child.stderr);
             const warnings = child.stderr.trimEnd().split("\n").filter(Boolean);
-            assert.equal(warnings.length, code === "R07" ? 3 : 0);
+            const expectedWarnings = { R07: 3, R08: 1 };
+            assert.equal(warnings.length, expectedWarnings[code] ?? 0);
             assert.equal(readFileSync(join(output, logName), "utf8"), warnings.length ? child.stderr : "Warnings: 0\n");
             const canvas = JSON.parse(readFileSync(join(output, "chatgpt-to-canvas.canvas"), "utf8"));
             assert.equal(canvas.nodes.length, count);

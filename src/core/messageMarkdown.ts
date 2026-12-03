@@ -1,8 +1,8 @@
 import { posix } from "node:path";
-import { assetMarkdown, findAsset, mediaPointer, pointerPath, resolveMedia, type AssetMatch } from "./assets.js";
+import { assetMarkdown, findAsset, mediaPointer, missingFileReason, pointerPath, resolveMedia, type AssetMatch } from "./assets.js";
 import { codeBlock, fallbackMarkdown, mapLinks, mapProse } from "./markdown.js";
 import type { Message } from "./model.js";
-import type { WarningTarget } from "./diagnostics.js";
+import { warn, type WarningTarget } from "./diagnostics.js";
 
 function isExplicit(message: Message, hasDelivery: boolean): boolean {
     const { author, recipient, channel, content, metadata } = message;
@@ -49,6 +49,10 @@ export function messageMarkdown(message: Message, source: string, members: Set<s
                 // A literal percent can be part of a filename.
             }
             const match = findAsset(members, path, image ? "image/" : "");
+            if (!match.path && !match.ambiguous) {
+                warn(`Conversation ${source}, message ${message.id}: ${missingFileReason} for link "${target}".`, warnings);
+                return `${original} (${missingFileReason})`;
+            }
             const name = posix.basename(pointerPath(path));
             return link(match, label || escapeLabel(name), name, suffix);
         });

@@ -71,20 +71,25 @@ test("R07 pairs original names to ordered image parts and warns once for each up
 });
 
 test("R08 retains public Markdown and folds extracted text, with a named notice for all three missing files", () => {
-    const { cardRoots: [root], resources } = cards(load(sample("R08")));
+    const warnings = [];
+    const { cardRoots: [root], resources } = cards(load(sample("R08")), line => warnings.push(line));
     const [q1] = root.children;
     const [q2] = q1.children[0].children;
     const [q3] = q2.children[0].children;
     assert.match(q1.text, /Essence Pattern\.pdf \(original file not included in the export\)/);
     assert.match(q2.text, /sample-note\.md \(original file not included in the export\)/);
-    assert.match(q3.children[0].text, /ctoc-r08-result\.md \(original file not included in the export\)/);
+    const target = "sandbox:/mnt/data/ctoc-r08-result.md";
+    assert.equal(q3.children[0].text.split("\n").at(-1),
+        `[下载 ctoc-r08-result.md](${target}) (original file not included in the export)`);
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /^WARNING: Conversation .+, message .+: original file not included in the export/);
+    assert.ok(warnings[0].includes(target));
     const body = q2.children[0].text;
     assert.match(body, /^> \[L1\] # CTOC Markdown 上传样本$/m);
     assert.match(body, /^# CTOC Markdown 上传样本$/m);
     for (const block of ["- 第一项：alpha", "| 苹果 | 2 |", "$$\na^2 + b^2 = c^2\n$$", '```python\nprint("CTOC-MD-01")\n```']) {
         assert.ok(body.includes(block), block);
     }
-    assert.doesNotMatch(q3.children[0].text, /\]\(sandbox:/);
     assert.equal(resources.size, 0);
 });
 
@@ -180,4 +185,19 @@ test("copies linked files with inline-code labels, fragments and reference-style
     assert.ok(result.text.includes("[Web][site]"));
     assert.ok(result.text.includes("[site]: https://example.com/"));
     assert.ok(result.text.includes("`![example][unused]`"));
+});
+
+test("keeps missing inline and reference links verbatim, including their titles and definitions", () => {
+    const inline = '[下载 `report.md`](<sandbox:/mnt/data/Report%20(2).md#notes> "Report")';
+    const reference = "[Read the report][report]";
+    const definition = '[report]: <sandbox:/mnt/data/report.md> "Original report"';
+    const parts = [[inline, reference, definition].join("\n\n")];
+    const message = { id: "M", author: { role: "assistant" }, content: { content_type: "text", parts } };
+    const warnings = [];
+    const resources = new Set();
+    const text = messageMarkdown(message, "chat", new Set(), resources, line => warnings.push(line));
+    const notice = " (original file not included in the export)";
+    assert.equal(text, [inline + notice, reference + notice, definition].join("\n\n"));
+    assert.equal(warnings.length, 2);
+    assert.equal(resources.size, 0);
 });

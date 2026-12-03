@@ -54,7 +54,7 @@ chatgpt-to-canvas-cli extracted-directory -o output-file --mode file --vault-pre
 
 ## 图片、附件和警告
 
-在 ChatGPT Exporter 中将图片设为独立文件。转换在本地运行，只复制卡片实际引用的包内资源。同一张图片可以在多轮提问中显示，输出目录中只保存一份。导出包缺少附件时，卡片会保留原文件名并注明原因。
+在 ChatGPT Exporter 中将图片设为独立文件。转换在本地运行，只复制卡片实际引用的包内资源。同一张图片可以在多轮提问中显示，输出目录中只保存一份。导出包缺少上传附件时，卡片会保留原文件名并注明原因。Markdown 链接指向的文件缺失时，卡片会保留完整原链接，在后面追加 `(original file not included in the export)`，并为该链接输出一条警告。
 
 CLI 将警告写入标准错误流，插件在转换对话框的 **Log** 中显示警告。在任一模式下加上 `--write-log` 或勾选 **Write Log**，成功后可以在 Canvas 旁的 `chatgpt-to-canvas.log` 查看相同的警告。转录中的时间使用运行转换时的系统本地时区。
 
