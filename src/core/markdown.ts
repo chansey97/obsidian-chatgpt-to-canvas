@@ -110,9 +110,9 @@ export function mapLinks(text: string, visit: LinkVisitor): string {
     }
     const result = mapProse(text, rewrite);
     for (const ref of retainedReferences) replacedReferences.delete(ref);
-    return replacedReferences.size
-        ? mapProse(result, prose => prose.replace(definition, (line, label) => replacedReferences.has(key(label)) ? "" : line))
-        : result;
+    if (!replacedReferences.size) return result;
+    return mapProse(result, prose => prose.replace(definition, (line, label: string) =>
+        replacedReferences.has(key(label)) ? "" : line));
 }
 
 export function codeBlock(text: string, language = ""): string {

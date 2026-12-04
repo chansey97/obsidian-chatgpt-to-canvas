@@ -54,6 +54,14 @@ test("rejects drive-qualified ZIP member names", t => {
     }
 });
 
+test("rejects a conversation whose mapping is not a JSON object", t => {
+    const dir = tempDirectory(t);
+    for (const mapping of [null, [], "invalid"]) {
+        writeFileSync(join(dir, "chat.json"), JSON.stringify({ id: "chat", mapping }));
+        assert.throws(() => load(dir), /Missing conversation ID or mapping in "chat\.json"/);
+    }
+});
+
 test("explains invalid or absent root JSON and duplicate IDs", t => {
     const dir = tempDirectory(t);
     assert.throws(() => load(dir), /No conversation JSON/);

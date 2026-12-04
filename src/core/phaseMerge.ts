@@ -17,7 +17,7 @@ function copyChildren(children: MessageNode[]): MessageNode[] {
             for (const id of ids) byId.set(id, group);
         }
         for (const group of groups) {
-            const messages: Record<string, string[]> = Object.create(null);
+            const messages = Object.create(null) as MessageNode["messages"];
             for (const node of group) {
                 for (const [source, ids] of Object.entries(node.messages)) messages[source] = [...ids];
             }

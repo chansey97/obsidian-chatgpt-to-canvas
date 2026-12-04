@@ -51,7 +51,7 @@ export default class ChatGPTToCanvas extends Plugin {
     private async chooseSource(kind: SourceKind, parent = this.settings.defaultParentFolder.trim()): Promise<void> {
         try {
             const desktop = window as Window & { electron?: { remote?: DesktopRemote } };
-            const remote: DesktopRemote = desktop.electron?.remote ?? require("@electron/remote");
+            const remote = desktop.electron?.remote ?? (require("@electron/remote") as DesktopRemote);
             const result = await remote.dialog.showOpenDialog(kind === "zip" ? {
                 title: "Import from JSON (Zip)",
                 properties: ["openFile"],
