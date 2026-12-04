@@ -1,67 +1,95 @@
-# obsidian-chatgpt-to-canvas
+# ChatGPT to Canvas
 
-把 ChatGPT Exporter 的 OpenAI Official Format JSON 导出包转换成 Obsidian Canvas。每次读取一个 ZIP 或它的解压目录。聊天的公共历史只显示一次，每个提问和回复各占一张卡。连线上的 `edit`、`retry` 和 `branch` 分别表示编辑提问、重新生成回复和创建分支。
+ChatGPT to Canvas 是一款 Obsidian 插件，可以将 ChatGPT Exporter 导出的聊天记录转换成**对话树**，展示在 Obsidian Canvas 中。从 `Conversation root` 入口卡沿着连线向下读，你可以看到同一个提问有哪些回答，以及每条分支后来聊了什么。
 
-Obsidian 桌面插件 **ChatGPT to Canvas** 和命令行工具 `chatgpt-to-canvas-cli` 共用同一套转换代码。
+## 核心功能
 
-## 构建
+- **合并公共历史**　原聊天和分支共享的提问与回答只显示一次。
+- **标记对话操作**　连线上的 `edit` 表示编辑了提问，`retry` 表示重新生成了回答，`branch` 表示从这里创建了分支聊天。
+- **显示创建时间**　每张卡片的标题上方都显示创建时间。
+- **按时间排列**　较早创建的对话树在左侧。同一张父卡下的分支也从左到右按创建时间排列。
+- **查看工具调用**　工具调用默认折叠。展开图像生成记录，有时可以看到 ChatGPT 页面上未显示的 GPT Image 提示词。
+- **File Mode**　选择此模式后，每张卡片都会单独保存为一个 Markdown 文件。
 
-开发和 GitHub Actions 使用 Node.js 24.15.0。在项目根目录运行以下命令。
+## 安装
+
+#### 从 Obsidian 插件市场安装
+
+插件尚未上架，请按下面的步骤手动安装。
+
+### 手动安装
+
+需要 Obsidian 桌面版 1.15.1 或更高版本。
+
+1. 下载同一版本的 `main.js`、`manifest.json` 和 `styles.css`。[前往 Releases 页面](https://github.com/chansey97/obsidian-chatgpt-to-canvas/releases)
+2. 在 Obsidian 中打开 **Settings → Community plugins**，在 **Installed plugins** 旁点击文件夹图标 **Open plugins folder**。
+3. 在打开的目录中新建 `chatgpt-to-canvas` 文件夹，把三个文件放进去。
+4. 回到 **Community plugins**，点击 **Reload plugins**，启用 **ChatGPT to Canvas**。
+
+## 使用方法
+
+### 下载 ChatGPT 聊天记录
+
+1. 在浏览器中安装 [Tampermonkey 扩展](https://www.tampermonkey.net/)。
+2. 通过 Tampermonkey 安装并启用 [ChatGPT Exporter 用户脚本](https://github.com/pionxzh/chatgpt-exporter)。
+3. 打开 ChatGPT 网页，选择 **Export → Settings**。在 **Exporter Settings** 中，将 **Images** 设为 **Save as separate files (.zip)** 并保存。
+4. 选择 **Export → Export All → Select Project**，选中要导出的项目，例如 `test-project`。点击 **Select All**，将格式设为 **JSON (ZIP)**，再点击 **Export**。
+
+本例会下载 `chatgpt-export-json-project-test-project.zip`，其中包含所选项目的聊天记录。
+
+### 在 Obsidian 中导入 ZIP 并生成 Canvas
+
+1. 打开命令面板，选择 **ChatGPT to Canvas: Import from JSON (Zip)**。
+   - 也可以在文件列表中右键目标父文件夹，选择 **ChatGPT to Canvas → Import From JSON (Zip)**。
+2. 选择刚下载的 `chatgpt-export-json-project-test-project.zip`。
+3. 在弹出的 **Convert ChatGPT to Canvas** 对话框中确认 **Destination folder**。
+   - 按默认设置，从命令面板导入时，本例的目标目录为 `Imports/ChatGPT/chatgpt-export-json-project-test-project`。
+   - 从右键菜单导入时，同名目录建在所选文件夹下。
+   - 你可以在转换前修改这个路径。
+4. 点击 **Convert**。转换完成后，在目标目录中打开 `chatgpt-to-canvas.canvas`。
+
+## FAQ
+
+### 如何隐藏 Canvas 卡片顶部的 YAML？
+
+每张卡片开头的 YAML 记录了来源聊天的标题和 ID。如果希望在 Canvas 中隐藏这些信息，可以添加一个 CSS 片段。
+
+1. 在 Obsidian 中打开 **Settings → Appearance → CSS snippets**，点击 **Open snippets folder**。
+2. 新建 `canvas-hide-yaml.css`，粘贴以下代码并保存。
+
+   ```css
+   /* Hide Properties when a card is unfocused or selected */
+   .canvas-node {
+       --metadata-display-reading: none;
+   }
+
+   /* Hide Properties in edit mode */
+   .mod-inside-iframe {
+       --metadata-display-editing: none;
+   }
+   ```
+
+3. 回到 **CSS snippets**，点击 **Reload snippets**，启用 `canvas-hide-yaml.css`。
+
+### 如何批量导入？
+
+插件每次导入一个 ZIP 或解压目录。处理多个导出包时，可以用脚本逐个调用命令行工具 `chatgpt-to-canvas-cli`。
+
+安装 Node.js 24.15.0 后，克隆仓库、编译并注册 CLI 命令。
 
 ```sh
-npm ci
+git clone https://github.com/chansey97/obsidian-chatgpt-to-canvas.git
+cd obsidian-chatgpt-to-canvas
+npm install
 npm run build
+npm link
+chatgpt-to-canvas-cli --help
 ```
 
-构建会生成命令行入口 `dist/cli.js` 和仓库根目录的插件文件 `main.js`。单独构建其中一个时，使用 `npm run build:cli` 或 `npm run build:plugin`。
+例如，在存放 ZIP 的目录中运行以下 PowerShell 命令。每个包会写入 `output` 下以该 ZIP 命名的子目录。每个目标子目录须为空或尚未创建。
 
-## 安装和使用桌面插件
-
-1. 在 Vault 的配置目录下创建 `plugins/chatgpt-to-canvas/`。默认完整位置是 `<Vault>/.obsidian/plugins/chatgpt-to-canvas/`。
-2. 将仓库根目录的 `main.js`、`manifest.json` 和 `styles.css` 复制到该目录。重新加载 Obsidian，在社区插件设置中启用 **ChatGPT to Canvas**。支持 Obsidian 桌面版 1.15.1 及以上版本。
-3. 在文件列表右键目标父文件夹，展开 **ChatGPT to Canvas**，选择 **Import From JSON (Zip)** 或 **Import From JSON (Unzipped)**。也可以在命令面板搜索这两个导入命令。
-4. 在系统选择器中选择导出包。转换对话框会显示来源和目标目录。例如，在 `Research` 文件夹上右键导入 `session.zip`，默认写入 `Research/session`。从命令面板导入时默认写入 `Imports/ChatGPT/session`。可以直接编辑目标，也可以用 **Browse…** 选择 Vault 根目录或其他父文件夹。
-5. 确认 **Card format** 和 **Write Log** 的选项。选择 **File Mode** 可为每张卡片生成单独的 Markdown 文件，插件会自动填入卡片在 Vault 中的路径。需要保留警告时勾选 **Write Log**。点击 **Convert** 后，在目标目录中打开 `chatgpt-to-canvas.canvas`。
-
-### 设置导入默认值
-
-在 **Settings → Community plugins → ChatGPT to Canvas** 中可以设置导入时建议的目录、卡片格式和日志选项。这些设置保存在当前 Vault。每次打开转换对话框时会按设置预选，临时改选只影响本次导入。
-
-- **Default parent folder** 指定从命令面板导入时使用的父目录，默认是 `Imports/ChatGPT`。留空表示 Vault 根目录。右键文件夹或点击 **Browse…** 时，所选文件夹作为父目录。
-- **Folder name prefix to remove** 指定要从新文件夹名称开头移除的文字，默认为空。ZIP 先去掉 `.zip` 扩展名，解压目录直接使用目录名，再区分大小写匹配一次。例如，填入 `chatgpt-export-json-` 后，在 `Research` 上右键导入 `chatgpt-export-json-session.zip`，建议路径为 `Research/session`。如果整个名称都被移除，可以在转换对话框中填写目标目录。
-- **Default card format** 可以选择 **Text Mode** 或 **File Mode**，默认是 **Text Mode**。
-- **Write log by default** 默认关闭。开启后，转换对话框会预先勾选 **Write Log**，转换成功时会在 Canvas 旁写入 `chatgpt-to-canvas.log`。
-
-## 运行本地 CLI
-
-```sh
-node dist/cli.js export.zip -o output
+```powershell
+Get-ChildItem -File -Filter '*.zip' | ForEach-Object {
+    chatgpt-to-canvas-cli $_.FullName -o (Join-Path output $_.BaseName)
+}
 ```
-
-运行 `npm link` 后可以直接使用 `chatgpt-to-canvas-cli` 命令。`--help` 显示用法，`--version` 显示版本号。已有脚本可将原命令 `chatgpt-to-ob-canvas` 替换为新命令，参数用法相同。
-
-## 在 Obsidian 中打开
-
-默认的 `text` 模式将 Markdown 嵌入卡片。把 `output` 中的 Canvas 和资源目录一起放入 Vault，再打开 `chatgpt-to-canvas.canvas`。从 `Conversation root` 入口卡向下阅读，展开折叠块可以查看该轮的工具调用、思考和上下文。
-
-如果希望在 Obsidian 中单独编辑每张卡片的 Markdown，使用 `file` 模式。例如，准备把导出结果放在 Vault 的 `Imports/ChatGPT` 目录时，运行以下命令。
-
-```sh
-chatgpt-to-canvas-cli extracted-directory -o output-file --mode file --vault-prefix Imports/ChatGPT
-```
-
-把 `output-file` **里面的所有文件和目录**放入 Vault 的 `Imports/ChatGPT`。如果放在 Vault 根目录，省略 `--vault-prefix`。两种模式都需要一个新目录或空目录作为输出位置。
-
-## 图片、附件和警告
-
-在 ChatGPT Exporter 中将图片设为独立文件。转换在本地运行，只复制卡片实际引用的包内资源。同一张图片可以在多轮提问中显示，输出目录中只保存一份。导出包缺少上传附件时，卡片会保留原文件名并注明原因。Markdown 链接指向的文件缺失时，卡片会保留完整原链接，在后面追加 `(original file not included in the export)`，并为该链接输出一条警告。
-
-CLI 将警告写入标准错误流，插件在转换对话框的 **Log** 中显示警告。在任一模式下加上 `--write-log` 或勾选 **Write Log**，成功后可以在 Canvas 旁的 `chatgpt-to-canvas.log` 查看相同的警告。转录中的时间使用运行转换时的系统本地时区。
-
-## 运行测试
-
-```sh
-npm test
-```
-
-测试会先构建 CLI 和插件，再通过 Node.js 内置测试运行器检查转换核心和 CLI，包括 R01 至 R09 的真实样本及带冒号的 ZIP 成员名。桌面插件的菜单、选择器和导入体验按上面的安装和使用步骤手工验收。样本的预期结果见 [SAMPLE_SPEC.md](SAMPLE_SPEC.md)。
