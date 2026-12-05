@@ -11,6 +11,15 @@ ChatGPT to Canvas 是一款 Obsidian 插件，可以将 ChatGPT Exporter 导出�
 - **查看工具调用**　工具调用默认折叠。展开图像生成记录，有时可以看到 ChatGPT 页面上未显示的 GPT Image 提示词。
 - **File Mode**　选择此模式后，每张卡片都会单独保存为一个 Markdown 文件。
 
+### 一个使用 ChatGPT 进行角色扮演的例子
+
+左图是玩家在 ChatGPT 中探索不同剧情的过程，右图是这些对话在 Obsidian Canvas 中的样子。
+
+<p align="center">
+  <img src="./demo/demo.svg" width="45%">
+  <img src="./demo/demo.png" width="45%">
+</p>
+
 ## 安装
 
 #### 从 Obsidian 插件市场安装
