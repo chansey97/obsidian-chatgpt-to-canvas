@@ -1,70 +1,68 @@
 # ChatGPT to Canvas
 
-ChatGPT to Canvas 是一款 Obsidian 插件，可以将 ChatGPT Exporter 导出的聊天记录转换成**对话树**，展示在 Obsidian Canvas 中。从 `Conversation root` 入口卡沿着连线向下读，你可以看到同一个提问有哪些回答，以及每条分支后来聊了什么。
+**English** | [简体中文](./README.zh-CN.md)
 
-## 核心功能
+ChatGPT to Canvas is an Obsidian plugin that turns chats exported by ChatGPT Exporter into **conversation trees** on an Obsidian canvas. Start at the `Conversation root` card and follow the connections down to see the different replies to a prompt and how each branch continued.
 
-- **合并公共历史**　原聊天和分支共享的提问与回答只显示一次。
-- **标记对话操作**　连线上的 `edit` 表示编辑了提问，`retry` 表示重新生成了回答，`branch` 表示从这里创建了分支聊天。
-- **显示创建时间**　每张卡片的标题上方都显示创建时间。
-- **按时间排列**　较早创建的对话树在左侧。同一张父卡下的分支也从左到右按创建时间排列。
-- **查看工具调用**　工具调用默认折叠。展开图像生成记录，有时可以看到 ChatGPT 页面上未显示的 GPT Image 提示词。
-- **File Mode**　选择此模式后，每张卡片都会单独保存为一个 Markdown 文件。
+## Features
 
-### 一个使用 ChatGPT 进行角色扮演的例子
+- **Shared prompts and replies** appear only once across the original chat and its branches.
+- **Edge labels** show where you edited a prompt (`edit`), regenerated a reply (`retry`), or started a new chat from that point (`branch`).
+- **Creation times** appear above the title of each card.
+- **Chronological layout** places older conversation trees on the left. Branches from the same card also appear from left to right in creation order.
+- **Tool calls** are collapsed by default. Expanding an image generation record can reveal a GPT Image prompt that was hidden in ChatGPT.
+- **File Mode** saves each card as a separate Markdown file.
 
-左图是玩家在 ChatGPT 中探索不同剧情的过程，右图是这些对话在 Obsidian Canvas 中的样子。
+### A role-playing example
+
+On the left, a player explores different storylines in ChatGPT. On the right, the same conversations appear as a tree in Obsidian Canvas.
 
 <p align="center">
-  <img src="./demo/demo.svg" width="45%">
-  <img src="./demo/demo.png" width="45%">
+  <img src="./demo/demo.svg" alt="A player exploring alternate storylines in ChatGPT" width="45%">
+  <img src="./demo/demo.png" alt="The same storylines shown as branches on an Obsidian canvas" width="45%">
 </p>
 
-## 安装
+## Installation
 
-#### 从 Obsidian 插件市场安装
+### Obsidian community plugin directory
 
-插件尚未上架，请按下面的步骤手动安装。
+Until the plugin is available in the community directory, use the manual installation steps below.
 
-### 手动安装
+### Manual installation
 
-需要 Obsidian 桌面版 1.15.1 或更高版本。
+Requires Obsidian desktop 1.15.1 or later.
 
-1. 下载同一版本的 `main.js`、`manifest.json` 和 `styles.css`。[前往 Releases 页面](https://github.com/chansey97/obsidian-chatgpt-to-canvas/releases)
-2. 在 Obsidian 中打开 **Settings → Community plugins**，在 **Installed plugins** 旁点击文件夹图标 **Open plugins folder**。
-3. 在打开的目录中新建 `chatgpt-to-canvas` 文件夹，把三个文件放进去。
-4. 回到 **Community plugins**，点击 **Reload plugins**，启用 **ChatGPT to Canvas**。
+1. Download `main.js`, `manifest.json`, and `styles.css` from the same release. [GitHub Releases](https://github.com/chansey97/obsidian-chatgpt-to-canvas/releases)
+2. In Obsidian, open **Settings → Community plugins**. Next to **Installed plugins**, click the **Open plugins folder** icon.
+3. In that directory, create a folder named `chatgpt-to-canvas` and place the three files inside it.
+4. Return to **Community plugins**, click **Reload plugins**, and enable **ChatGPT to Canvas**.
 
-## 使用方法
+## Usage
 
-### 下载 ChatGPT 聊天记录
+### Export your chats from ChatGPT
 
-1. 在浏览器中安装 [Tampermonkey 扩展](https://www.tampermonkey.net/)。
-2. 通过 Tampermonkey 安装并启用 [ChatGPT Exporter 用户脚本](https://github.com/pionxzh/chatgpt-exporter)。
-3. 打开 ChatGPT 网页，选择 **Export → Settings**。在 **Exporter Settings** 中，将 **Images** 设为 **Save as separate files (.zip)** 并保存。
-4. 选择 **Export → Export All → Select Project**，选中要导出的项目，例如 `test-project`。点击 **Select All**，将格式设为 **JSON (ZIP)**，再点击 **Export**。
+1. Install the Tampermonkey extension in your browser. [Tampermonkey](https://www.tampermonkey.net/)
+2. Use Tampermonkey to install and enable the ChatGPT Exporter userscript. [ChatGPT Exporter](https://github.com/pionxzh/chatgpt-exporter)
+3. Open ChatGPT in your browser and choose **Export → Settings**. In **Exporter Settings**, set **Images** to **Save as separate files (.zip)** and save the settings.
+4. Choose **Export → Export All → Select Project** and select the project you want to export, such as `test-project`. Click **Select All**, set the format to **JSON (ZIP)**, and click **Export**.
 
-本例会下载 `chatgpt-export-json-project-test-project.zip`，其中包含所选项目的聊天记录。
+For `test-project`, this downloads `chatgpt-export-json-project-test-project.zip` with the chats from that project.
 
-### 在 Obsidian 中导入 ZIP 并生成 Canvas
+### Import the ZIP into Obsidian
 
-1. 打开命令面板，选择 **ChatGPT to Canvas: Import from JSON (Zip)**。
-   - 也可以在文件列表中右键目标父文件夹，选择 **ChatGPT to Canvas → Import From JSON (Zip)**。
-2. 选择刚下载的 `chatgpt-export-json-project-test-project.zip`。
-3. 在弹出的 **Convert ChatGPT to Canvas** 对话框中确认 **Destination folder**。
-   - 按默认设置，从命令面板导入时，本例的目标目录为 `Imports/ChatGPT/chatgpt-export-json-project-test-project`。
-   - 从右键菜单导入时，同名目录建在所选文件夹下。
-   - 你可以在转换前修改这个路径。
-4. 点击 **Convert**。转换完成后，在目标目录中打开 `chatgpt-to-canvas.canvas`。
+1. Open the command palette and choose **ChatGPT to Canvas: Import from JSON (Zip)**. You can also right-click the destination's parent folder in the file explorer and choose **ChatGPT to Canvas → Import From JSON (Zip)**.
+2. Select the `chatgpt-export-json-project-test-project.zip` file you downloaded.
+3. In the **Convert ChatGPT to Canvas** dialog, check **Destination folder**. With the default settings, importing this ZIP from the command palette creates `Imports/ChatGPT/chatgpt-export-json-project-test-project`. If you started from the context menu, the plugin creates a folder with the same name under the folder you right-clicked. You can edit the path before converting.
+4. Click **Convert**. When the import finishes, open `chatgpt-to-canvas.canvas` in the destination folder.
 
 ## FAQ
 
-### 如何隐藏 Canvas 卡片顶部的 YAML？
+### How do I hide the YAML at the top of each card?
 
-每张卡片开头的 YAML 记录了来源聊天的标题和 ID。如果希望在 Canvas 中隐藏这些信息，可以添加一个 CSS 片段。
+The YAML at the start of each card records the titles and IDs of its source chats. You can hide these properties on the canvas with a CSS snippet.
 
-1. 在 Obsidian 中打开 **Settings → Appearance → CSS snippets**，点击 **Open snippets folder**。
-2. 新建 `canvas-hide-yaml.css`，粘贴以下代码并保存。
+1. In Obsidian, open **Settings → Appearance → CSS snippets** and click **Open snippets folder**.
+2. Create `canvas-hide-yaml.css`, paste in the following CSS, and save the file.
 
    ```css
    /* Hide Properties when a card is unfocused or selected */
@@ -78,13 +76,13 @@ ChatGPT to Canvas 是一款 Obsidian 插件，可以将 ChatGPT Exporter 导出�
    }
    ```
 
-3. 回到 **CSS snippets**，点击 **Reload snippets**，启用 `canvas-hide-yaml.css`。
+3. Return to **CSS snippets**, click **Reload snippets**, and enable `canvas-hide-yaml.css`.
 
-### 如何批量导入？
+### How do I import multiple exports?
 
-插件每次导入一个 ZIP 或解压目录。处理多个导出包时，可以用脚本逐个调用命令行工具 `chatgpt-to-canvas-cli`。
+The plugin imports one ZIP or extracted directory at a time. To process several exports, use a script to run `chatgpt-to-canvas-cli` once per export.
 
-安装 Node.js 24.15.0 后，克隆仓库、编译并注册 CLI 命令。
+Install Node.js 24.15.0, then clone the repository, build the project, and register the CLI command.
 
 ```sh
 git clone https://github.com/chansey97/obsidian-chatgpt-to-canvas.git
@@ -95,7 +93,7 @@ npm link
 chatgpt-to-canvas-cli --help
 ```
 
-例如，在存放 ZIP 的目录中运行以下 PowerShell 命令。每个包会写入 `output` 下以该 ZIP 命名的子目录。每个目标子目录须为空或尚未创建。
+For example, run the following PowerShell command in the directory containing your ZIP files. Each ZIP gets its own subdirectory under `output`, named after the ZIP without its extension. Each destination subdirectory must be new or empty.
 
 ```powershell
 Get-ChildItem -File -Filter '*.zip' | ForEach-Object {
