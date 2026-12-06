@@ -1,7 +1,7 @@
 {
   "id": "chatgpt-to-canvas",
   "name": "ChatGPT to Canvas",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "1.13.4",
   "description": "Import ChatGPT Exporter conversations and their branches into a canvas.",
   "author": "Siyuan Chen",
