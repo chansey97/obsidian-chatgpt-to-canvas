@@ -18,7 +18,7 @@ Obsidian 插件：用户安装后可直接使用（无需额外配置 CLI Execut
 | --- | --- |
 | 项目 / 仓库名 | `obsidian-chatgpt-to-canvas` |
 | 插件显示名 / 安装 ID | `ChatGPT to Canvas` / `chatgpt-to-canvas`，首版 `0.1.0` 与当前 `package.json` 版本一致 |
-| 插件运行环境 | Obsidian 桌面版，`minAppVersion` 取 `1.15.1`，`isDesktopOnly` 取 `true` |
+| 插件运行环境 | Obsidian 桌面版，`minAppVersion` 取 `1.13.4`，`isDesktopOnly` 取 `true` |
 | CLI 命令 | 原 `chatgpt-to-ob-canvas` 改名为 `chatgpt-to-canvas-cli` |
 | 开发与测试基线       | Node.js `v24.15.0`，本地和 GitHub Actions 使用同一版本       |
 

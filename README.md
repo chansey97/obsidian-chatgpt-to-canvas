@@ -30,7 +30,7 @@ Until the plugin is available in the community directory, use the manual install
 
 ### Manual installation
 
-Requires Obsidian desktop 1.15.1 or later.
+Requires Obsidian desktop 1.13.4 or later.
 
 1. Download `main.js`, `manifest.json`, and `styles.css` from the same release. [GitHub Releases](https://github.com/chansey97/obsidian-chatgpt-to-canvas/releases)
 2. In Obsidian, open **Settings → Community plugins**. Next to **Installed plugins**, click the **Open plugins folder** icon.

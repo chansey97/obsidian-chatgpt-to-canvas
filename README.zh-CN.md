@@ -30,7 +30,7 @@ ChatGPT to Canvas 是一款 Obsidian 插件，可以将 ChatGPT Exporter 导出�
 
 ### 手动安装
 
-需要 Obsidian 桌面版 1.15.1 或更高版本。
+需要 Obsidian 桌面版 1.13.4 或更高版本。
 
 1. 下载同一版本的 `main.js`、`manifest.json` 和 `styles.css`。[前往 Releases 页面](https://github.com/chansey97/obsidian-chatgpt-to-canvas/releases)
 2. 在 Obsidian 中打开 **Settings → Community plugins**，在 **Installed plugins** 旁点击文件夹图标 **Open plugins folder**。
