@@ -104,3 +104,9 @@ Get-ChildItem -File -Filter '*.zip' | ForEach-Object {
     chatgpt-to-canvas-cli $_.FullName -o (Join-Path output $_.BaseName)
 }
 ```
+
+## 隐私与安全
+
+- 只有在你选择导入 ZIP 导出包或解压目录时，插件才会读取 Obsidian 仓库（Vault）外的文件。
+- 插件不收集遥测数据或使用情况分析数据。
+- 整个导入过程均在本机完成。

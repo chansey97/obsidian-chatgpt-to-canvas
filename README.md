@@ -100,3 +100,9 @@ Get-ChildItem -File -Filter '*.zip' | ForEach-Object {
     chatgpt-to-canvas-cli $_.FullName -o (Join-Path output $_.BaseName)
 }
 ```
+
+## Privacy and Security
+
+- The plugin accesses files outside the Obsidian vault only when the user selects an exported ZIP archive or directory for import.
+- The plugin does not collect telemetry or analytics.
+- The entire import runs locally on your device.
