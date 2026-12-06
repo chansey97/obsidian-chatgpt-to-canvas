@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       RELEASE_TAG: ${{ github.ref_name }}
     steps:
@@ -52,7 +54,7 @@ jobs:
       - run: npm ci
       - run: npm test
 
-      - name: Create draft release
+      - name: Check for an existing release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -61,5 +63,18 @@ jobs:
             echo "::error::A release already exists for $RELEASE_TAG. Check the Releases page."
             exit 1
           fi
+
+      - name: Attest plugin release assets
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           gh release create "$RELEASE_TAG" main.js manifest.json styles.css \
             --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$RELEASE_TAG" --notes ""
