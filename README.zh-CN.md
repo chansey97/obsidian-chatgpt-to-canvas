@@ -26,7 +26,7 @@ ChatGPT to Canvas 是一款 Obsidian 插件，可以将 ChatGPT Exporter 导出�
 
 #### 从 Obsidian 插件市场安装
 
-插件尚未上架，请按下面的步骤手动安装。
+https://community.obsidian.md/plugins/chatgpt-to-canvas
 
 ### 手动安装
 

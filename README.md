@@ -26,7 +26,7 @@ On the left, a player explores different storylines in ChatGPT. On the right, th
 
 ### Obsidian community plugin directory
 
-Until the plugin is available in the community directory, use the manual installation steps below.
+https://community.obsidian.md/plugins/chatgpt-to-canvas
 
 ### Manual installation
 
